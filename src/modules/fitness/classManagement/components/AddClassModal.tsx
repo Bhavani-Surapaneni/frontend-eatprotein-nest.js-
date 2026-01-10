@@ -10,6 +10,7 @@ import {
   FiMapPin,
   FiUser,
 } from "react-icons/fi";
+import { FaIndianRupeeSign } from "react-icons/fa6";
 
 interface AddClassModalProps {
   onClose: () => void;
@@ -27,7 +28,12 @@ const AddClassModal: React.FC<AddClassModalProps> = ({ onClose }) => {
     capacity: 20,
     enrolled: 0,
     credits: 5,
-    type: "Yoga",
+    creditsValue: 10,
+    creditsGive: 3,
+    trainerPrice: 50,
+    salePrice: 75,
+    category: "Cardio",
+    subcategory: "HIIT",
     difficulty: "Beginner",
     location: "",
     online: false,
@@ -35,18 +41,25 @@ const AddClassModal: React.FC<AddClassModalProps> = ({ onClose }) => {
     status: "Active",
   });
 
-  const [typeOptions] = useState([
-    "Yoga",
-    "Zumba",
-    "Gym",
-    "Meditation",
-    "Pilates",
-    "CrossFit",
-    "Swimming",
+  const [categories] = useState([
+    "Cardio",
+    "Strength",
+    "Mind & Body",
     "Dance",
-    "Boxing",
+    "Combat",
+    "Aquatics",
     "Cycling",
   ]);
+
+  const [subcategories] = useState({
+    Cardio: ["HIIT", "Aerobics", "Step", "Kickboxing"],
+    Strength: ["Weightlifting", "Bodybuilding", "Powerlifting", "CrossFit"],
+    "Mind & Body": ["Yoga", "Pilates", "Meditation", "Tai Chi"],
+    Dance: ["Zumba", "Ballet", "Hip Hop", "Salsa"],
+    Combat: ["Boxing", "MMA", "Karate", "Self Defense"],
+    Aquatics: ["Swimming", "Water Aerobics", "Aqua Zumba", "Lap Swimming"],
+    Cycling: ["Spin", "Indoor Cycling", "Mountain Biking", "Road Cycling"],
+  });
 
   const [difficultyOptions] = useState([
     "Beginner",
@@ -100,7 +113,12 @@ const AddClassModal: React.FC<AddClassModalProps> = ({ onClose }) => {
       capacity: formData.capacity || 20,
       enrolled: formData.enrolled || 0,
       credits: formData.credits || 5,
-      type: (formData.type as Class["type"]) || "Yoga",
+      creditsValue: formData.creditsValue || 10,
+      creditsGive: formData.creditsGive || 3,
+      trainerPrice: formData.trainerPrice || 50,
+      salePrice: formData.salePrice || 75,
+      category: formData.category || "Cardio",
+      subcategory: formData.subcategory || "HIIT",
       difficulty: (formData.difficulty as Class["difficulty"]) || "Beginner",
       location: formData.location || "",
       online: formData.online || false,
@@ -160,19 +178,50 @@ const AddClassModal: React.FC<AddClassModalProps> = ({ onClose }) => {
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 <FiActivity className="inline mr-1" />
-                Type
+                Category
               </label>
               <select
-                name="type"
-                value={formData.type}
+                name="category"
+                value={formData.category}
+                onChange={(e) => {
+                  handleChange(e);
+                  // Reset subcategory when category changes
+                  setFormData((prev) => ({
+                    ...prev,
+                    subcategory:
+                      subcategories[
+                        e.target.value as keyof typeof subcategories
+                      ][0],
+                  }));
+                }}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              >
+                {categories.map((category) => (
+                  <option key={category} value={category}>
+                    {category}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Subcategory
+              </label>
+              <select
+                name="subcategory"
+                value={formData.subcategory}
                 onChange={handleChange}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
               >
-                {typeOptions.map((type) => (
-                  <option key={type} value={type}>
-                    {type}
-                  </option>
-                ))}
+                {formData.category &&
+                  subcategories[
+                    formData.category as keyof typeof subcategories
+                  ].map((subcategory) => (
+                    <option key={subcategory} value={subcategory}>
+                      {subcategory}
+                    </option>
+                  ))}
               </select>
             </div>
 
@@ -279,6 +328,69 @@ const AddClassModal: React.FC<AddClassModalProps> = ({ onClose }) => {
                 type="number"
                 name="credits"
                 value={formData.credits}
+                onChange={handleChange}
+                required
+                min="1"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                <FaIndianRupeeSign className="inline mr-1" />
+                Credits Value ($)
+              </label>
+              <input
+                type="number"
+                name="creditsValue"
+                value={formData.creditsValue}
+                onChange={handleChange}
+                required
+                min="1"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
+
+            {/* <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Credits Give
+              </label>
+              <input
+                type="number"
+                name="creditsGive"
+                value={formData.creditsGive}
+                onChange={handleChange}
+                required
+                min="0"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div> */}
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                <FaIndianRupeeSign className="inline mr-1" />
+                Trainer Price (₹)
+              </label>
+              <input
+                type="number"
+                name="trainerPrice"
+                value={formData.trainerPrice}
+                onChange={handleChange}
+                required
+                min="1"
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                <FaIndianRupeeSign className="inline mr-1" />
+                Sale Price (₹)
+              </label>
+              <input
+                type="number"
+                name="salePrice"
+                value={formData.salePrice}
                 onChange={handleChange}
                 required
                 min="1"

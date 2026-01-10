@@ -657,7 +657,7 @@ const EditFitPassModal: React.FC<EditFitPassModalProps> = ({
                 />
               </div>
 
-              <div>
+              {/* <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   <FaIndianRupeeSign className="inline mr-1" />
                   Original Price (₹) (Optional)
@@ -687,7 +687,7 @@ const EditFitPassModal: React.FC<EditFitPassModalProps> = ({
                   step="0.01"
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 />
-              </div>
+              </div> */}
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -806,7 +806,7 @@ const EditFitPassModal: React.FC<EditFitPassModalProps> = ({
               </div>
             </div>
 
-            <div className="mt-4">
+            {/* <div className="mt-4">
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Eligible Fitness Categories
               </label>
@@ -833,11 +833,11 @@ const EditFitPassModal: React.FC<EditFitPassModalProps> = ({
                   </div>
                 ))}
               </div>
-            </div>
+            </div> */}
           </div>
 
           {/* Trainer Commission */}
-          <div className="mb-6">
+          {/* <div className="mb-6">
             <h3 className="text-lg font-medium text-gray-900 mb-4 flex items-center">
               <FiUsers className="mr-2" />
               Trainer Commission
@@ -887,7 +887,7 @@ const EditFitPassModal: React.FC<EditFitPassModalProps> = ({
                 />
               </div>
             </div>
-          </div>
+          </div> */}
 
           {/* Status & Visibility */}
           <div className="mb-6">

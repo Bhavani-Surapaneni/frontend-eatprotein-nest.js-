@@ -26,8 +26,8 @@ const RedeemRewardModal: React.FC<RedeemRewardModalProps> = ({
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-xl shadow-2xl w-full max-w-md">
         <div className="p-6">
-          <div className="flex items-center justify-center w-12 h-12 mx-auto bg-orange-100 rounded-full mb-4">
-            <FiGift className="h-6 w-6 text-orange-600" />
+          <div className="flex items-center justify-center w-12 h-12 mx-auto bg-emerald-100 rounded-full mb-4">
+            <FiGift className="h-6 w-6 text-emerald-600" />
           </div>
           <h3 className="text-lg font-medium text-gray-900 text-center mb-2">
             Redeem Reward
@@ -48,7 +48,7 @@ const RedeemRewardModal: React.FC<RedeemRewardModalProps> = ({
             </div>
           </div>
 
-          <div className="bg-orange-50 rounded-lg p-4 mb-4">
+          <div className="bg-emerald-50 rounded-lg p-4 mb-4">
             <div className="flex items-center mb-2">
               <img
                 src={reward.image}
@@ -77,7 +77,7 @@ const RedeemRewardModal: React.FC<RedeemRewardModalProps> = ({
             <button
               onClick={handleRedeem}
               disabled={member.availableRewards <= 0}
-              className="px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center"
+              className="px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center"
             >
               <FiCheckCircle className="mr-2" />
               Redeem Reward

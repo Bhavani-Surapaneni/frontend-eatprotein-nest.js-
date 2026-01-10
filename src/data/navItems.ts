@@ -317,7 +317,24 @@ export const navItems: NavItem[] = [
     icon: "FaDumbbell",
     children: [
       { id: "fitpass", label: "Fitpass Plans", path: "/fitpass", icon: "" },
-
+      {
+        id: "fitness-category",
+        label: "Fitness Main Categories",
+        path: "/fitness-category",
+        icon: "",
+      },
+      {
+        id: "fitness-sub-category",
+        label: "Fitness Sub Categories",
+        path: "/fitness-sub-category",
+        icon: "",
+      },
+      {
+        id: "fitness-master",
+        label: "Fitness Master",
+        path: "/fitness-master",
+        icon: "",
+      },
       {
         id: "master-config",
         label: "Master Config",
