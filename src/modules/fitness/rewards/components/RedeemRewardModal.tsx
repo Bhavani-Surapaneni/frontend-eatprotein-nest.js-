@@ -1,7 +1,11 @@
 // src/modules/fitness/rewards/components/RedeemRewardModal.tsx
 import React from "react";
 import { useAppDispatch } from "../../../../store/hooks";
-import { redeemReward, MemberRewardProgress, Reward } from "../rewardsSlice";
+import {
+  redeemReward,
+  MemberRewardProgress,
+  Reward,
+} from "../rewardsMembersSlice";
 import { FiX, FiGift, FiUser, FiCalendar, FiCheckCircle } from "react-icons/fi";
 
 interface RedeemRewardModalProps {

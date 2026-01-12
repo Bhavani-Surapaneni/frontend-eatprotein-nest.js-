@@ -82,6 +82,7 @@ import centerSettlementsReducer from "../modules/fitness/centerSettlements/settl
 import fitnessCategoriesReducer from "../modules/fitness/fitnessCategory/fitnessCategorySlice";
 import fitnessSubcategoryReducer from "../modules/fitness/fitnessSubcategory/fitnessSubcategorySlice";
 import fitnessMasterReducer from "../modules/fitness/fitnessMaster/fitnessMasterSlice";
+import rewardsMembersReducer from "../modules/fitness/rewards/rewardsMembersSlice";
 
 import uiReducer from "./slices/uiSlice";
 import authReducer from "./slices/authSlice";
@@ -152,6 +153,7 @@ export const store = configureStore({
     classes: classesReducer,
     centres: centresReducer,
     rewards: rewardsReducer,
+    rewardsMembers: rewardsMembersReducer,
     members: membersReducer,
     fitpassOrders: fitpassOrdersReducer,
     classBookings: bookingReducer,

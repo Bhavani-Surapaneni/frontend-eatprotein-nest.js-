@@ -210,6 +210,9 @@ const CentresPage = lazy(
 const RewardsPage = lazy(
   () => import("../modules/fitness/rewards/pages/RewardsPage")
 );
+const RewardsMembersPage = lazy(
+  () => import("../modules/fitness/rewards/pages/RewardsMenbersPage")
+);
 const MembersPage = lazy(
   () => import("../modules/fitness/members/pages/MembersPage")
 );
@@ -404,6 +407,7 @@ export default function AppRoutes() {
         <Route path="/classes" element={<ClassesPage />} />
         <Route path="/fitness-centres" element={<CentresPage />} />
         <Route path="/rewards" element={<RewardsPage />} />
+        <Route path="/rewards-members" element={<RewardsMembersPage />} />
         <Route path="/members" element={<MembersPage />} />
         <Route path="/class-bookings" element={<ClassBookingsPage />} />
         <Route path="/fitpass-orders" element={<FitPassOrdersPage />} />
