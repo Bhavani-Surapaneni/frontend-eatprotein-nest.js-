@@ -1,5 +1,6 @@
 // src/modules/users/customers/customersSlice.ts
 import { createSlice, PayloadAction, createAsyncThunk } from "@reduxjs/toolkit";
+import * as Loaders from "../../../api/loaders";
 
 export interface Customer {
   id: string;
@@ -90,14 +91,9 @@ const initialState: CustomersState = {
 };
 
 // Async thunk for fetching customers
-export const fetchCustomers = createAsyncThunk(
-  "customers/fetchCustomers",
-  async () => {
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    return generateCustomers();
-  }
-);
+initialState.customers = [] as any; // filled from the API
+
+export const fetchCustomers = createAsyncThunk("customers/fetchCustomers", async () => (await Loaders.loadCustomers()) as Customer[]);
 
 const customersSlice = createSlice({
   name: "customers",

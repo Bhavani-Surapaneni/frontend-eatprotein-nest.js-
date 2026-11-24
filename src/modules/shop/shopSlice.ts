@@ -1,181 +1,108 @@
 // src/modules/shop/shopSlice.ts
 import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
+import { Categories, Row, SubCategories } from "../../api/catalog";
+import { api, imageUrl, list } from "../../api/client";
+import { statusOf } from "../../api/mappers";
 
 export interface Nutrition {
   calories: string;
   fat: string;
   carb: string;
   protein: string;
+  /** Nutrition label image (product image_path, uploaded with Product/imageNxUpload). */
   image?: string;
 }
 
+/**
+ * A master product (product_nutrition). Prices and stock are per store in the
+ * API (Stores → products), so `price` is empty and `stock` is 0 here.
+ */
 export interface ShopProduct {
   id: number;
   name: string;
   description: string;
+  /** Latest product photo (Product/imageUpload). */
   image: string;
   price: string;
   stock: number;
+  /** Category and sub-category names, as the screens show and filter them. */
   category: string;
   subCategory: string;
+  categoryId?: string;
+  subCategoryId?: string;
   nutrition: Nutrition;
   rating?: number;
+  status?: "Active" | "Inactive";
+  section?: string;
+}
+
+export interface Taxonomy {
+  categories: { id: string; name: string }[];
+  subCategories: { id: string; name: string; categoryId: string }[];
 }
 
 interface ShopState {
   products: ShopProduct[];
+  taxonomy: Taxonomy;
   status: "idle" | "loading" | "succeeded" | "failed";
   error: string | null;
   selectedProduct: ShopProduct | null;
 }
 
 const initialState: ShopState = {
-  products: [
-    {
-      id: 101,
-      name: "Organic Almonds",
-      description: "Healthy snack for daily energy",
-      image:
-        "https://thumbs.dreamstime.com/b/raw-fresh-almonds-shell-59456326.jpg",
-      price: "450",
-      stock: 25,
-      category: "Nuts",
-      subCategory: "Organic",
-      nutrition: {
-        calories: "385",
-        fat: "11.8",
-        carb: "28.5",
-        protein: "14.6",
-        image:
-          "https://www.shutterstock.com/shutterstock/photos/2477153851/display_1500/stock-photo-many-different-healthy-food-on-white-table-flat-lay-2477153851.jpg",
-      },
-      rating: 4.5,
-    },
-    {
-      id: 102,
-      name: "Whole Wheat Flour",
-      description: "Perfect for all your baking needs",
-      image:
-        "https://images.unsplash.com/photo-1586201375761-83865001e31c?w=100",
-      price: "80",
-      stock: 50,
-      category: "Grains",
-      subCategory: "Flour",
-      nutrition: {
-        calories: "340",
-        fat: "2.2",
-        carb: "72.0",
-        protein: "13.0",
-        image:
-          "https://www.shutterstock.com/shutterstock/photos/2477153851/display_1500/stock-photo-many-different-healthy-food-on-white-table-flat-lay-2477153851.jpg",
-      },
-      rating: 4.2,
-    },
-    {
-      id: 103,
-      name: "Extra Virgin Olive Oil",
-      description: "Cold-pressed from finest olives",
-      image: "https://m.media-amazon.com/images/I/61Xy0mO+HtL.jpg",
-      price: "350",
-      stock: 15,
-      category: "Oils",
-      subCategory: "Organic",
-      nutrition: {
-        calories: "884",
-        fat: "100.0",
-        carb: "0.0",
-        protein: "0.0",
-        image:
-          "https://www.shutterstock.com/shutterstock/photos/2477153851/display_1500/stock-photo-many-different-healthy-food-on-white-table-flat-lay-2477153851.jpg",
-      },
-      rating: 4.8,
-    },
-    {
-      id: 104,
-      name: "Natural Honey",
-      description: "Pure, unprocessed honey from local farms",
-      image:
-        "https://images.unsplash.com/photo-1587049352846-4a222e784d38?w=100",
-      price: "220",
-      stock: 30,
-      category: "Sweeteners",
-      subCategory: "Organic",
-      nutrition: {
-        calories: "304",
-        fat: "0.0",
-        carb: "82.4",
-        protein: "0.3",
-        image:
-          "https://www.shutterstock.com/shutterstock/photos/2477153851/display_1500/stock-photo-many-different-healthy-food-on-white-table-flat-lay-2477153851.jpg",
-      },
-      rating: 4.7,
-    },
-    {
-      id: 105,
-      name: "Basmati Rice",
-      description: "Long-grain, aromatic rice",
-      image:
-        "https://cdn.loveandlemons.com/wp-content/uploads/2020/03/how-to-cook-rice.jpg",
-      price: "150",
-      stock: 100,
-      category: "Grains",
-      subCategory: "Rice",
-      nutrition: {
-        calories: "370",
-        fat: "1.0",
-        carb: "80.0",
-        protein: "8.0",
-        image:
-          "https://www.shutterstock.com/shutterstock/photos/2477153851/display_1500/stock-photo-many-different-healthy-food-on-white-table-flat-lay-2477153851.jpg",
-      },
-      rating: 4.3,
-    },
-    {
-      id: 106,
-      name: "Greek Yogurt",
-      description: "Creamy and protein-rich yogurt",
-      image:
-        "https://images.unsplash.com/photo-1488477181946-6428a0291777?w=100",
-      price: "120",
-      stock: 40,
-      category: "Dairy",
-      subCategory: "Yogurt",
-      nutrition: {
-        calories: "59",
-        fat: "0.4",
-        carb: "3.6",
-        protein: "10.0",
-        image:
-          "https://www.shutterstock.com/shutterstock/photos/2477153851/display_1500/stock-photo-many-different-healthy-food-on-white-table-flat-lay-2477153851.jpg",
-      },
-      rating: 4.6,
-    },
-  ],
+  products: [],
+  taxonomy: { categories: [], subCategories: [] },
   status: "idle",
   error: null,
   selectedProduct: null,
 };
 
-export const fetchProducts = createAsyncThunk(
-  "shop/fetchProducts",
-  async () => {
-    await new Promise((resolve) => setTimeout(resolve, 800));
-    return initialState.products;
-  }
-);
+const num = (v: unknown) => (v === null || v === undefined || v === "" ? "" : String(v));
+
+/** Loads every product (Product/list without a limit) plus the category tree. */
+export const fetchProducts = createAsyncThunk("shop/fetchProducts", async () => {
+  const [rows, cats, subs] = await Promise.all([list<Row>(api.get("Product/list")), Categories.list(), SubCategories.list()]);
+  const taxonomy: Taxonomy = {
+    categories: cats.map((c) => ({ id: String(c.id), name: String(c.name ?? "").trim() })),
+    subCategories: subs.map((s) => ({ id: String(s.id), name: String(s.name ?? "").trim(), categoryId: String(s.category_id) })),
+  };
+  const catName = new Map(taxonomy.categories.map((c) => [c.id, c.name]));
+  const subName = new Map(taxonomy.subCategories.map((s) => [s.id, s.name]));
+  const products: ShopProduct[] = rows.map((r) => ({
+    id: Number(r.id),
+    name: r.product_name ?? "",
+    description: r.description ?? "",
+    image: imageUrl(r.productImage),
+    price: "",
+    stock: 0,
+    category: catName.get(String(r.category_id)) ?? "",
+    subCategory: subName.get(String(r.subcategory_id)) ?? "",
+    categoryId: String(r.category_id ?? ""),
+    subCategoryId: String(r.subcategory_id ?? ""),
+    nutrition: {
+      calories: num(r.cal_grm),
+      fat: num(r.fat_grm),
+      carb: num(r.carbs_grm),
+      protein: num(r.protein_grm),
+      image: imageUrl(r.image_path),
+    },
+    status: statusOf(r.status),
+    section: "Products",
+  }));
+  return { products, taxonomy };
+});
 
 const shopSlice = createSlice({
   name: "shop",
   initialState,
   reducers: {
+    // These update the list at once; src/api/sync.ts sends them to the API.
     addShopProduct: (state, action: PayloadAction<ShopProduct>) => {
       state.products.push({ ...action.payload, id: Date.now() });
     },
     editShopProduct: (state, action: PayloadAction<ShopProduct>) => {
       const index = state.products.findIndex((p) => p.id === action.payload.id);
-      if (index !== -1) {
-        state.products[index] = action.payload;
-      }
+      if (index !== -1) state.products[index] = action.payload;
     },
     deleteShopProduct: (state, action: PayloadAction<number>) => {
       state.products = state.products.filter((p) => p.id !== action.payload);
@@ -188,22 +115,19 @@ const shopSlice = createSlice({
     builder
       .addCase(fetchProducts.pending, (state) => {
         state.status = "loading";
+        state.error = null;
       })
       .addCase(fetchProducts.fulfilled, (state, action) => {
         state.status = "succeeded";
-        state.products = action.payload;
+        state.products = action.payload.products;
+        state.taxonomy = action.payload.taxonomy;
       })
       .addCase(fetchProducts.rejected, (state, action) => {
         state.status = "failed";
-        state.error = action.error.message || "Something went wrong";
+        state.error = action.error.message || "Could not load products";
       });
   },
 });
 
-export const {
-  addShopProduct,
-  editShopProduct,
-  deleteShopProduct,
-  setSelectedProduct,
-} = shopSlice.actions;
+export const { addShopProduct, editShopProduct, deleteShopProduct, setSelectedProduct } = shopSlice.actions;
 export default shopSlice.reducer;

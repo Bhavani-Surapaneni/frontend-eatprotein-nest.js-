@@ -185,6 +185,7 @@
 
 // src/modules/franchise/franchise-list/franchiseSlice.ts
 import { createSlice, PayloadAction, createAsyncThunk } from "@reduxjs/toolkit";
+import * as Loaders from "../../../api/loaders";
 
 export interface Franchise {
   id: string;
@@ -296,45 +297,26 @@ const initialState: FranchiseState = {
 };
 
 // Async thunk for fetching franchises
-export const fetchFranchises = createAsyncThunk(
-  "franchises/fetchFranchises",
-  async () => {
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    return generateFranchises();
-  }
-);
+initialState.franchises = [] as any; // filled from the API
+
+/** Franchise owners (users with role FRANCHISE). */
+export const fetchFranchises = createAsyncThunk("franchises/fetchFranchises", async () => (await Loaders.loadFranchises()) as Franchise[]);
 
 // Async thunk for adding a franchise
 export const addFranchiseAsync = createAsyncThunk(
-  "franchises/addFranchise",
+  "x",
   async (franchiseData: Omit<Franchise, "id" | "createdAt" | "updatedAt">) => {
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 500));
-
-    const newFranchise: Franchise = {
-      ...franchiseData,
-      id: `franchise-${Date.now()}`,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
-
-    return newFranchise;
+    const id = await Loaders.saveFranchise(franchiseData);
+    const now = new Date().toISOString();
+    return { ...franchiseData, id, createdAt: now, updatedAt: now } as Franchise;
   }
 );
 
 // Async thunk for updating a franchise
-export const updateFranchiseAsync = createAsyncThunk(
-  "franchises/updateFranchise",
-  async (franchiseData: Franchise) => {
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 500));
-
-    return {
-      ...franchiseData,
-      updatedAt: new Date().toISOString(),
-    };
-  }
-);
+export const updateFranchiseAsync = createAsyncThunk("franchises/updateFranchise", async (franchiseData: Franchise) => {
+  await Loaders.saveFranchise(franchiseData);
+  return { ...franchiseData, updatedAt: new Date().toISOString() };
+});
 
 const franchiseSlice = createSlice({
   name: "franchises",

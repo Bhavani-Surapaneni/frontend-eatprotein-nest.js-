@@ -1,5 +1,6 @@
 // src/modules/orders/orderSlice.ts
 import { createSlice, PayloadAction, createAsyncThunk } from "@reduxjs/toolkit";
+import * as Loaders from "../../api/loaders";
 
 // Add OrderItem interface
 export interface OrderItem {
@@ -209,10 +210,9 @@ const initialState: OrdersState = {
 };
 
 // Async thunk for fetching orders (simulate API call)
-export const fetchOrders = createAsyncThunk("orders/fetchOrders", async () => {
-  await new Promise((resolve) => setTimeout(resolve, 500));
-  return initialState.orders;
-});
+initialState.orders = [] as any; // filled from the API
+
+export const fetchOrders = createAsyncThunk("orders/fetchOrders", async () => (await Loaders.loadOrders()) as Order[]);
 
 const ordersSlice = createSlice({
   name: "orders",

@@ -161,7 +161,7 @@ export default function StoreWalletPage() {
                   Total Balance
                 </p>
                 <p className="text-3xl font-bold text-gray-800 mt-1">
-                  ${totalBalance.toFixed(2)}
+                  ₹{totalBalance.toFixed(2)}
                 </p>
               </div>
               <div className="bg-emerald-100 p-3 rounded-full">
@@ -176,7 +176,7 @@ export default function StoreWalletPage() {
                   Total Earnings
                 </p>
                 <p className="text-3xl font-bold text-gray-800 mt-1">
-                  ${totalEarnings.toFixed(2)}
+                  ₹{totalEarnings.toFixed(2)}
                 </p>
               </div>
               <div className="bg-blue-100 p-3 rounded-full">
@@ -191,7 +191,7 @@ export default function StoreWalletPage() {
                   Total Withdrawals
                 </p>
                 <p className="text-3xl font-bold text-gray-800 mt-1">
-                  ${totalWithdrawals.toFixed(2)}
+                  ₹{totalWithdrawals.toFixed(2)}
                 </p>
               </div>
               <div className="bg-red-100 p-3 rounded-full">
@@ -339,17 +339,17 @@ export default function StoreWalletPage() {
                               wallet.currentBalance
                             )}`}
                           >
-                            ${wallet.currentBalance.toFixed(2)}
+                            ₹{wallet.currentBalance.toFixed(2)}
                           </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
                           <div className="text-sm text-gray-900">
-                            ${wallet.totalEarnings.toFixed(2)}
+                            ₹{wallet.totalEarnings.toFixed(2)}
                           </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
                           <div className="text-sm text-gray-900">
-                            ${wallet.totalWithdrawals.toFixed(2)}
+                            ₹{wallet.totalWithdrawals.toFixed(2)}
                           </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">

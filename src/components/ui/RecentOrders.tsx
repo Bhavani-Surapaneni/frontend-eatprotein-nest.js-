@@ -91,7 +91,10 @@
 
 // export default RecentOrders;
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { FiXCircle, FiTruck } from "react-icons/fi";
+import { useAppDispatch, useAppSelector } from "../../store/hooks";
+import { fetchOrders } from "../../modules/orders/orderSlice";
 import {
   FiSearch,
   FiFilter,
@@ -116,59 +119,47 @@ const statusConfig = {
     class: "bg-yellow-100 text-yellow-700 border-yellow-200",
     icon: <FiClock className="mr-1" />,
   },
+  "Picked Up": {
+    class: "bg-indigo-100 text-indigo-700 border-indigo-200",
+    icon: <FiTruck className="mr-1" />,
+  },
+  Cancelled: {
+    class: "bg-red-100 text-red-700 border-red-200",
+    icon: <FiXCircle className="mr-1" />,
+  },
 };
 
-const recentOrders = [
-  {
-    id: "#ORD-2847",
-    customer: "Rahul Sharma",
-    amount: "₹2,499",
-    status: "Delivered",
-    date: "2023-10-15",
-    items: 3,
-    avatar: "https://randomuser.me/api/portraits/men/32.jpg",
-  },
-  {
-    id: "#ORD-2846",
-    customer: "Priya Patel",
-    amount: "₹1,899",
-    status: "Processing",
-    date: "2023-10-15",
-    items: 2,
-    avatar: "https://randomuser.me/api/portraits/women/44.jpg",
-  },
-  {
-    id: "#ORD-2845",
-    customer: "Amit Kumar",
-    amount: "₹3,299",
-    status: "Pending",
-    date: "2023-10-14",
-    items: 5,
-    avatar: "https://randomuser.me/api/portraits/men/22.jpg",
-  },
-  {
-    id: "#ORD-2844",
-    customer: "Sneha Singh",
-    amount: "₹1,599",
-    status: "Delivered",
-    date: "2023-10-14",
-    items: 1,
-    avatar: "https://randomuser.me/api/portraits/women/68.jpg",
-  },
-  {
-    id: "#ORD-2843",
-    customer: "Vikram Mehta",
-    amount: "₹4,199",
-    status: "Processing",
-    date: "2023-10-13",
-    items: 4,
-    avatar: "https://randomuser.me/api/portraits/men/65.jpg",
-  },
-];
+/** Initials avatar as an inline SVG (no external image service). */
+const avatarFor = (name: string) => {
+  const initials = (name || "?").split(" ").filter(Boolean).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+  return "data:image/svg+xml;utf8," + encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40" rx="20" fill="#d1fae5"/><text x="20" y="25" font-family="Arial" font-size="14" text-anchor="middle" fill="#047857">${initials}</text></svg>`,
+  );
+};
+
 
 function RecentOrders() {
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState("All");
+
+  // Latest orders from the API (Order/list), newest first.
+  const dispatch = useAppDispatch();
+  const { orders, status } = useAppSelector((s) => s.orders);
+  useEffect(() => {
+    if (status === "idle") dispatch(fetchOrders());
+  }, [status, dispatch]);
+  const recentOrders = [...orders]
+    .sort((a, b) => (a.dateTime < b.dateTime ? 1 : -1))
+    .slice(0, 8)
+    .map((o) => ({
+      id: o.orderId,
+      customer: o.customerName || "—",
+      amount: "₹" + o.orderAmount.toLocaleString("en-IN"),
+      status: o.status,
+      date: o.dateTime.slice(0, 10),
+      items: o.items,
+      avatar: avatarFor(o.customerName),
+    }));
 
   const filteredOrders = recentOrders.filter((order) => {
     const matchesSearch =

@@ -208,6 +208,7 @@
 
 // src/modules/banners/locationBanners/locationBannersSlice.ts
 import { createSlice, PayloadAction, createAsyncThunk } from "@reduxjs/toolkit";
+import * as Loaders from "../../../api/loaders";
 
 export interface LocationBanner {
   id: string;
@@ -329,13 +330,9 @@ const initialState: LocationBannersState = {
 };
 
 // Async thunk for fetching location banners
-export const fetchLocationBanners = createAsyncThunk(
-  "locationBanners/fetchLocationBanners",
-  async () => {
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    return initialState.banners;
-  }
-);
+initialState.banners = [] as any; // filled from the API
+
+export const fetchLocationBanners = createAsyncThunk("locationBanners/fetchLocationBanners", async () => (await Loaders.loadLocationBanners()) as LocationBanner[]);
 
 const locationBannersSlice = createSlice({
   name: "locationBanners",

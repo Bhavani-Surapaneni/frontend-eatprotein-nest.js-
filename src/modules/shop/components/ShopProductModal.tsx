@@ -448,6 +448,7 @@
 // src/modules/shop/components/ShopProductModal.tsx
 import React, { useState, useRef } from "react";
 import { FiX, FiUpload, FiImage } from "react-icons/fi";
+import { useAppSelector } from "../../../store/hooks";
 import { ShopProduct, Nutrition } from "../../shopSlice";
 
 interface ShopProductModalProps {
@@ -483,67 +484,14 @@ export default function ShopProductModal({
   const imageInputRef = useRef<HTMLInputElement>(null);
   const nutritionImageInputRef = useRef<HTMLInputElement>(null);
 
-  const sections = ["Food", "Beverages", "Dairy", "Snacks", "Frozen"];
+  // Category tree from the API (loaded with the products).
+  const taxonomy = useAppSelector((s) => s.shop.taxonomy);
+  const sections = ["Products"];
+  const categories: Record<string, string[]> = { Products: taxonomy.categories.map((c) => c.name) };
+  const subCategories: Record<string, string[]> = Object.fromEntries(
+    taxonomy.categories.map((c) => [c.name, taxonomy.subCategories.filter((sc) => sc.categoryId === c.id).map((sc) => sc.name)]),
+  );
 
-  const categories = {
-    Food: ["Vegetables", "Fruits", "Grains", "Meat", "Seafood"],
-    Beverages: ["Juices", "Sodas", "Tea", "Coffee", "Water"],
-    Dairy: ["Milk", "Cheese", "Yogurt", "Butter", "Cream"],
-    Snacks: ["Chips", "Cookies", "Nuts", "Candy", "Crackers"],
-    Frozen: ["Meals", "FrozenVegetables", "FrozenFruits", "Desserts", "Pizza"],
-  };
-
-  const subCategories = {
-    Vegetables: [
-      "Leafy Greens",
-      "Root Vegetables",
-      "Cruciferous",
-      "Allium",
-      "Podded",
-    ],
-    Fruits: ["Citrus", "Berries", "Tropical", "Stone Fruits", "Pomes"],
-    Grains: ["Wheat", "Rice", "Corn", "Barley", "Oats"],
-    Meat: ["Beef", "Pork", "Chicken", "Lamb", "Turkey"],
-    Seafood: ["Fish", "Shellfish", "Crustaceans", "Mollusks", "Echinoderms"],
-    Juices: [
-      "Fruit Juice",
-      "Vegetable Juice",
-      "Smoothies",
-      "Concentrates",
-      "Fresh",
-    ],
-    Sodas: ["Cola", "Lemon-Lime", "Orange", "Ginger Ale", "Root Beer"],
-    Tea: ["Black", "Green", "Herbal", "Oolong", "White"],
-    Coffee: ["Espresso", "Cappuccino", "Latte", "Americano", "Cold Brew"],
-    Water: ["Mineral", "Spring", "Sparkling", "Distilled", "Flavored"],
-    Milk: ["Whole", "Skim", "Low-Fat", "Lactose-Free", "Organic"],
-    Cheese: ["Cheddar", "Mozzarella", "Swiss", "Blue", "Feta"],
-    Yogurt: ["Greek", "Regular", "Flavored", "Frozen", "Drinkable"],
-    Butter: ["Salted", "Unsalted", "Whipped", "Clarified", "Plant-Based"],
-    Cream: ["Heavy", "Light", "Whipping", "Sour", "Half-and-Half"],
-    Chips: ["Potato", "Tortilla", "Veggie", "Kale", "Pita"],
-    Cookies: [
-      "Chocolate Chip",
-      "Oatmeal",
-      "Sugar",
-      "Peanut Butter",
-      "Shortbread",
-    ],
-    Nuts: ["Almonds", "Walnuts", "Cashews", "Peanuts", "Pistachios"],
-    Candy: ["Chocolate", "Gummies", "Hard Candy", "Chewy", "Sour"],
-    Crackers: ["Cheese", "Whole Wheat", "Rice", "Water", "Animal"],
-    Meals: ["Dinners", "Lunches", "Breakfast", "Appetizers", "Side Dishes"],
-    FrozenVegetables: ["Mixed", "Single", "Steamed", "Seasoned", "Plain"],
-    FrozenFruits: [
-      "Mixed Berries",
-      "Tropical",
-      "Melon",
-      "Citrus",
-      "Stone Fruits",
-    ],
-    Desserts: ["Ice Cream", "Pies", "Cakes", "Pastries", "Pudding"],
-    Pizza: ["Cheese", "Pepperoni", "Veggie", "Meat Lovers", "Supreme"],
-  };
 
   const isEditMode = !!product;
 
@@ -592,8 +540,8 @@ export default function ShopProductModal({
 
   const handleSectionChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const section = e.target.value;
-    const category = categories[section][0];
-    const subCategory = subCategories[category][0];
+    const category = categories[section]?.[0] ?? "";
+    const subCategory = subCategories[category]?.[0] ?? "";
 
     setFormData((prev) => ({
       ...prev,
@@ -605,7 +553,7 @@ export default function ShopProductModal({
 
   const handleCategoryChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const category = e.target.value;
-    const subCategory = subCategories[category][0];
+    const subCategory = subCategories[category]?.[0] ?? "";
 
     setFormData((prev) => ({
       ...prev,
@@ -757,7 +705,7 @@ export default function ShopProductModal({
                   <select
                     id="section"
                     name="section"
-                    value={formData.section}
+                    value={formData.section || "Products"}
                     onChange={handleSectionChange}
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all duration-200"
                   >
@@ -783,7 +731,7 @@ export default function ShopProductModal({
                     onChange={handleCategoryChange}
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all duration-200"
                   >
-                    {categories[formData.section]?.map((category) => (
+                    {categories[formData.section || "Products"]?.map((category) => (
                       <option key={category} value={category}>
                         {category}
                       </option>

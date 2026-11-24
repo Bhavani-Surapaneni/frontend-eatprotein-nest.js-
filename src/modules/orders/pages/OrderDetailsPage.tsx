@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useAppDispatch, useAppSelector } from "../../../store/hooks";
 import { fetchOrders, Order } from "../orderSlice";
+import { loadOrderDetail } from "../../../api/loaders";
 import {
   FiArrowLeft,
   FiPackage,
@@ -40,6 +41,10 @@ export default function OrderDetailsPage() {
       );
       if (foundOrder) {
         setOrder(foundOrder);
+        // Items, phone and delivery person come from Order/orderInfo.
+        loadOrderDetail(foundOrder.id)
+          .then((detail) => setOrder((o) => (o && o.id === foundOrder.id ? { ...o, ...detail, deliveryAddress: detail.deliveryAddress || o.deliveryAddress } : o)))
+          .catch(() => undefined);
       }
     }
   }, [orders, id]);
@@ -95,11 +100,11 @@ export default function OrderDetailsPage() {
   const [datePart, timePart] = order.dateTime.split(" ");
 
   // Calculate subtotal from order items
-  const itemsSubtotal = order.orderItems.reduce(
-    (sum, item) => sum + item.price,
-    0
-  );
-  const deliveryCharge = order.orderAmount - itemsSubtotal;
+  // Bill parts as the API stores them (total = items + tax + delivery - coupon).
+  const bill = order as Order & { itemsCost?: number; tax?: number; deliveryCharge?: number; couponAmount?: number };
+  const itemsSubtotal = bill.itemsCost ?? order.orderItems.reduce((sum, item) => sum + item.price, 0);
+  const deliveryCharge = bill.deliveryCharge ?? 0;
+  const couponAmount = bill.couponAmount ?? 0;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-4 md:p-6">
@@ -202,7 +207,7 @@ export default function OrderDetailsPage() {
                   <div>
                     <p className="text-sm text-gray-500 mb-1">Total Amount</p>
                     <p className="text-xl font-bold text-emerald-600">
-                      ${order.orderAmount.toFixed(2)}
+                      ₹{order.orderAmount.toFixed(2)}
                     </p>
                   </div>
                   <div>
@@ -253,7 +258,7 @@ export default function OrderDetailsPage() {
                       </div>
                       <div className="text-right">
                         <p className="font-semibold text-gray-900">
-                          ${item.price.toFixed(2)}
+                          ₹{item.price.toFixed(2)}
                         </p>
                       </div>
                     </div>
@@ -429,19 +434,19 @@ export default function OrderDetailsPage() {
                   <div className="flex justify-between">
                     <p className="text-gray-600">Items Cost</p>
                     <p className="font-medium text-gray-900">
-                      ${itemsSubtotal.toFixed(2)}
+                      ₹{itemsSubtotal.toFixed(2)}
                     </p>
                   </div>
                   <div className="flex justify-between">
                     <p className="text-gray-600">Delivery Charges</p>
                     <p className="font-medium text-gray-900">
-                      ${deliveryCharge.toFixed(2)}
+                      ₹{deliveryCharge.toFixed(2)}
                     </p>
                   </div>
                   <div className="flex justify-between">
                     <p className="text-gray-600">Coupon Discount</p>
                     <p className="font-medium text-gray-900">
-                      -${(0).toFixed(2)}
+                      -₹{couponAmount.toFixed(2)}
                     </p>
                   </div>
                   <div className="border-t border-gray-200 pt-3 mt-3">
@@ -450,7 +455,7 @@ export default function OrderDetailsPage() {
                         Total
                       </p>
                       <p className="text-lg font-semibold text-emerald-600">
-                        ${order.orderAmount.toFixed(2)}
+                        ₹{order.orderAmount.toFixed(2)}
                       </p>
                     </div>
                   </div>

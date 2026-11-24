@@ -54,7 +54,7 @@ export default function ViewAnalyticsModal({
             <FiDollarSign className="text-blue-600" />
           </div>
           <div className="text-2xl font-bold text-gray-900">
-            ${analytics.totalRevenue.toLocaleString()}
+            ₹{analytics.totalRevenue.toLocaleString()}
           </div>
           <div className={`text-sm mt-1 ${getChangeColor(revenueChange)}`}>
             {getChangeIcon(revenueChange)}
@@ -84,7 +84,7 @@ export default function ViewAnalyticsModal({
             <FiBarChart2 className="text-purple-600" />
           </div>
           <div className="text-2xl font-bold text-gray-900">
-            ${analytics.averageOrderValue.toFixed(2)}
+            ₹{analytics.averageOrderValue.toFixed(2)}
           </div>
           <div className="text-sm text-gray-500 mt-1">Per order average</div>
         </div>
@@ -204,7 +204,7 @@ export default function ViewAnalyticsModal({
               </div>
               <div className="text-right">
                 <div className="font-bold text-gray-900">
-                  ${product.revenue.toLocaleString()}
+                  ₹{product.revenue.toLocaleString()}
                 </div>
                 <div className="text-sm text-gray-500">Revenue</div>
               </div>

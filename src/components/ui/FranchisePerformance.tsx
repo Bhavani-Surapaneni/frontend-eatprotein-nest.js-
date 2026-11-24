@@ -102,7 +102,51 @@
 
 // export default FranchisePerformance;
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { api, list } from "../../api/client";
+
+type FranchiseRow = {
+  id: number;
+  franchise: string;
+  type: string;
+  region: string;
+  sales: string;
+  commission: string;
+  status: string;
+  growth: number;
+  performance: number;
+  manager: string;
+};
+
+const lakhs = (v: number) => "₹" + (v / 100000).toFixed(2) + "L";
+
+/** Sales and FO commission per franchise owner, from Payments/list?type=fo (one row per order). */
+async function loadFranchisePerformance(): Promise<FranchiseRow[]> {
+  const rows = await list<any>(api.get("Payments/list", { type: "fo" }));
+  const by = new Map<string, { sales: number; commission: number; orders: number; stores: Set<string> }>();
+  for (const r of rows) {
+    const name = r.foName || "No franchise";
+    const cur = by.get(name) ?? { sales: 0, commission: 0, orders: 0, stores: new Set<string>() };
+    cur.sales += Number(r.orderPayment) || 0;
+    cur.commission += Number(r.foPayment) || 0;
+    cur.orders += 1;
+    if (r.storeName) cur.stores.add(r.storeName);
+    by.set(name, cur);
+  }
+  const total = [...by.values()].reduce((s, f) => s + f.sales, 0) || 1;
+  return [...by.entries()].map(([name, f], i) => ({
+    id: i + 1,
+    franchise: name,
+    type: `${f.orders} orders`,
+    region: [...f.stores].slice(0, 2).join(", "),
+    sales: lakhs(f.sales),
+    commission: lakhs(f.commission),
+    status: "Active",
+    growth: 0,
+    performance: Math.round((f.sales / total) * 100),
+    manager: name,
+  }));
+}
 import {
   FiMapPin,
   FiTrendingUp,
@@ -111,72 +155,14 @@ import {
   FiMoreHorizontal,
 } from "react-icons/fi";
 
-const franchiseData = [
-  {
-    id: 1,
-    franchise: "Mumbai Central",
-    type: "City Franchise",
-    region: "Mumbai",
-    sales: "₹12.5L",
-    commission: "₹3.75L",
-    status: "Active",
-    growth: 12.5,
-    performance: 85,
-    manager: "Rajesh Kumar",
-  },
-  {
-    id: 2,
-    franchise: "Delhi NCR",
-    type: "State Franchise",
-    region: "Delhi",
-    sales: "₹18.2L",
-    commission: "₹5.46L",
-    status: "Active",
-    growth: 18.2,
-    performance: 92,
-    manager: "Anita Sharma",
-  },
-  {
-    id: 3,
-    franchise: "Bangalore South",
-    type: "District Franchise",
-    region: "Bangalore",
-    sales: "₹9.8L",
-    commission: "₹2.94L",
-    status: "Active",
-    growth: 9.8,
-    performance: 78,
-    manager: "Vikram Singh",
-  },
-  {
-    id: 4,
-    franchise: "Pune West",
-    type: "Area Franchise",
-    region: "Pune",
-    sales: "₹6.4L",
-    commission: "₹1.92L",
-    status: "Active",
-    growth: 6.4,
-    performance: 65,
-    manager: "Priya Nair",
-  },
-  {
-    id: 5,
-    franchise: "Hyderabad East",
-    type: "Area Franchise",
-    region: "Hyderabad",
-    sales: "₹5.2L",
-    commission: "₹1.56L",
-    status: "Pending",
-    growth: 5.2,
-    performance: 45,
-    manager: "Amit Reddy",
-  },
-];
 
 function FranchisePerformance() {
   const [filterStatus, setFilterStatus] = useState("All");
   const [sortBy, setSortBy] = useState("performance");
+  const [franchiseData, setFranchiseData] = useState<FranchiseRow[]>([]);
+  useEffect(() => {
+    loadFranchisePerformance().then(setFranchiseData).catch(() => setFranchiseData([]));
+  }, []);
 
   const filteredData = franchiseData
     .filter(

@@ -114,7 +114,7 @@ export default function ViewPayoutModal({
                 <FiDollarSign className="mr-2" />
                 Amount:{" "}
                 <span className="ml-1 font-semibold text-gray-900">
-                  ${payout.amount.toFixed(2)}
+                  ₹{payout.amount.toFixed(2)}
                 </span>
               </div>
               <div className="flex items-center text-sm text-gray-600">

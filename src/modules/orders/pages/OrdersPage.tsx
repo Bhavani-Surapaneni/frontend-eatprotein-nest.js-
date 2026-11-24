@@ -490,7 +490,7 @@ export default function OrdersPage() {
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap">
                               <div className="text-sm font-semibold text-gray-900">
-                                ${order.orderAmount.toFixed(2)}
+                                ₹{order.orderAmount.toFixed(2)}
                               </div>
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap">
@@ -647,7 +647,7 @@ export default function OrdersPage() {
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap">
                               <div className="text-sm font-semibold text-gray-900">
-                                ${order.orderAmount.toFixed(2)}
+                                ₹{order.orderAmount.toFixed(2)}
                               </div>
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap">

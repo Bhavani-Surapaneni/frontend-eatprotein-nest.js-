@@ -173,7 +173,7 @@ export default function StoreAnalyticsPage() {
                   Total Revenue
                 </p>
                 <p className="text-3xl font-bold text-gray-800 mt-1">
-                  ${totalRevenue.toFixed(0)}
+                  ₹{totalRevenue.toFixed(0)}
                 </p>
               </div>
               <div className="bg-emerald-100 p-3 rounded-full">
@@ -373,12 +373,12 @@ export default function StoreAnalyticsPage() {
                               data.totalRevenue
                             )}`}
                           >
-                            ${data.totalRevenue.toFixed(0)}
+                            ₹{data.totalRevenue.toFixed(0)}
                           </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
                           <div className="text-sm text-gray-900">
-                            ${data.averageOrderValue.toFixed(2)}
+                            ₹{data.averageOrderValue.toFixed(2)}
                           </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">

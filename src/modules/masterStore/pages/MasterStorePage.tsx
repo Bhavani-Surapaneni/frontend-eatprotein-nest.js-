@@ -554,7 +554,7 @@ export default function MasterStorePage() {
     const price = p.pricings.length > 0 ? p.pricings[0].price : 0;
     return sum + price * p.stocks;
   }, 0);
-  const lowStockProducts = products.filter((p) => p.stocks < 20).length;
+  const lowStockProducts = products.filter((p) => p.status === "inactive").length; // stock is not tracked: count inactive products
   const highCalorieProducts = products.filter((p) => p.calories > 200).length;
   const activeProducts = products.filter((p) => p.status === "active").length;
   const activeCombos = combos.filter((c) => c.status === "active").length;
@@ -746,9 +746,9 @@ export default function MasterStorePage() {
           <div className="bg-white rounded-xl shadow-md p-6 border-l-4 border-blue-500 transform transition-all duration-200 hover:shadow-lg hover:-translate-y-1">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-gray-500 text-sm font-medium">Total Value</p>
+                <p className="text-gray-500 text-sm font-medium">Price Options</p>
                 <p className="text-3xl font-bold text-gray-800 mt-1">
-                  ₹{totalValue.toFixed(2)}
+                  {products.reduce((n, p) => n + p.pricings.length, 0)}
                 </p>
               </div>
               <div className="bg-blue-100 p-3 rounded-full">
@@ -759,7 +759,7 @@ export default function MasterStorePage() {
           <div className="bg-white rounded-xl shadow-md p-6 border-l-4 border-yellow-500 transform transition-all duration-200 hover:shadow-lg hover:-translate-y-1">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-gray-500 text-sm font-medium">Low Stock</p>
+                <p className="text-gray-500 text-sm font-medium">Inactive</p>
                 <p className="text-3xl font-bold text-gray-800 mt-1">
                   {lowStockProducts}
                 </p>

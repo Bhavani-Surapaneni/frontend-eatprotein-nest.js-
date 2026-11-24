@@ -1,5 +1,6 @@
 // src/modules/payments/deliveryBoys/deliveryBoysSlice.ts
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import * as Loaders from "../../../api/loaders";
 
 export interface DeliveryBoy {
   sno: number;
@@ -177,13 +178,9 @@ const initialState: DeliveryBoysState = {
 };
 
 // Async thunk for fetching delivery boys
-export const fetchDeliveryBoys = createAsyncThunk(
-  "deliveryBoys/fetchDeliveryBoys",
-  async () => {
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    return initialState.list;
-  }
-);
+initialState.list = [] as any; // filled from the API
+
+export const fetchDeliveryBoys = createAsyncThunk("deliveryBoys/fetchDeliveryBoys", async () => (await Loaders.loadDeliveryBoyPayments()) as any);
 
 const deliveryBoysSlice = createSlice({
   name: "deliveryBoys",

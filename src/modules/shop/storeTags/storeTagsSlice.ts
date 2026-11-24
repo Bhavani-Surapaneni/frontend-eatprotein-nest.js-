@@ -389,6 +389,9 @@
 
 // src/modules/shop/storeTags/storeTagsSlice.ts
 import { createSlice, PayloadAction, createAsyncThunk } from "@reduxjs/toolkit";
+import { Tags } from "../../../api/catalog";
+import { api, list } from "../../../api/client";
+import { toStoreBasic, toStoreTag } from "../../../api/mappers";
 
 export interface Store {
   id: string;
@@ -799,23 +802,17 @@ const initialState: StoreTagsState = {
   error: null,
 };
 
-// Async thunk for fetching stores (simulate API call)
-export const fetchStores = createAsyncThunk(
-  "storeTags/fetchStores",
-  async () => {
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    return initialState.stores;
-  }
-);
+initialState.stores = []; // filled from the API
+initialState.storeTags = [];
 
-// Async thunk for fetching store tags (simulate API call)
-export const fetchStoreTags = createAsyncThunk(
-  "storeTags/fetchStoreTags",
-  async () => {
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    return initialState.storeTags;
-  }
-);
+export const fetchStores = createAsyncThunk("storeTags/fetchStores", async () => {
+  return (await list(api.get("Store/list"))).map(toStoreBasic) as Store[];
+});
+
+/** Store tags (Tag/list?type=STORE). Which stores carry a tag is not listed by the API. */
+export const fetchStoreTags = createAsyncThunk("storeTags/fetchStoreTags", async () => {
+  return (await Tags.list({ type: "STORE" })).map(toStoreTag) as StoreTag[];
+});
 
 const storeTagsSlice = createSlice({
   name: "storeTags",

@@ -221,6 +221,8 @@
 
 // src/modules/franchise/franchise-locations/franchiseLocationsSlice.ts
 import { createSlice, PayloadAction, createAsyncThunk } from "@reduxjs/toolkit";
+import { api } from "../../../api/client";
+import * as Loaders from "../../../api/loaders";
 
 export interface Location {
   id: string;
@@ -379,101 +381,48 @@ const initialState: FranchiseLocationsState = {
 };
 
 // Async thunk for fetching locations for a partner
-export const fetchLocationsByPartner = createAsyncThunk(
-  "franchiseLocations/fetchLocationsByPartner",
-  async (partnerName: string) => {
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    return generateLocations(partnerName);
-  }
-);
+/** Areas of the partner's stores (store.franchise_id). */
+export const fetchLocationsByPartner = createAsyncThunk("franchiseLocations/fetchLocationsByPartner", async (partnerName: string) => (await Loaders.loadLocationsByPartner(partnerName)) as Location[]);
 
 // Async thunk for fetching stores for a location
-export const fetchStoresByLocation = createAsyncThunk(
-  "franchiseLocations/fetchStoresByLocation",
-  async ({ locationId, city }: { locationId: string; city: string }) => {
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    return generateStores(locationId, city);
-  }
-);
+export const fetchStoresByLocation = createAsyncThunk("franchiseLocations/fetchStoresByLocation", async ({ locationId }: { locationId: string; city: string }) => (await Loaders.loadStoresByLocation(locationId)) as Store[]);
 
 // Async thunk for adding a location
-export const addLocationAsync = createAsyncThunk(
-  "franchiseLocations/addLocation",
-  async (locationData: Omit<Location, "id" | "sno">) => {
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 500));
-
-    const newLocation: Location = {
-      ...locationData,
-      id: `location-${Date.now()}`,
-      sno: 0, // Will be set in the reducer
-    };
-
-    return newLocation;
-  }
-);
+export const addLocationAsync = createAsyncThunk("franchiseLocations/addLocation", async (_locationData: Omit<Location, "id" | "sno">): Promise<Location> => { throw new Error("A franchise location is not stored by the API: locations come from the stores' areas. Edit the store instead."); });
 
 // Async thunk for updating a location
-export const updateLocationAsync = createAsyncThunk(
-  "franchiseLocations/updateLocation",
-  async (locationData: Location) => {
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 500));
-
-    return locationData;
-  }
-);
+export const updateLocationAsync = createAsyncThunk("franchiseLocations/updateLocation", async (_locationData: Location): Promise<Location> => { throw new Error("A franchise location is not stored by the API: locations come from the stores' areas. Edit the store instead."); });
 
 // Async thunk for deleting a location
-export const deleteLocationAsync = createAsyncThunk(
-  "franchiseLocations/deleteLocation",
-  async (locationId: string) => {
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 500));
-
-    return locationId;
-  }
-);
+export const deleteLocationAsync = createAsyncThunk("franchiseLocations/deleteLocation", async (_locationId: string): Promise<string> => { throw new Error("A franchise location is not stored by the API: locations come from the stores' areas. Edit the store instead."); });
 
 // Async thunk for adding a store
-export const addStoreAsync = createAsyncThunk(
-  "franchiseLocations/addStore",
-  async (storeData: Omit<Store, "id">) => {
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 500));
-
-    const newStore: Store = {
-      ...storeData,
-      id: `store-${Date.now()}`,
-    };
-
-    return newStore;
-  }
-);
+export const addStoreAsync = createAsyncThunk("franchiseLocations/addStore", async (_storeData: Omit<Store, "id">): Promise<Store> => {
+  throw new Error("Add new stores from the Stores page, then set their franchise.");
+});
 
 // Async thunk for updating a store
-export const updateStoreAsync = createAsyncThunk(
-  "franchiseLocations/updateStore",
-  async (storeData: Store) => {
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 500));
-
-    return storeData;
-  }
-);
+/** Store/update; store_type is always sent because the API resets it to NEAR_BY otherwise. */
+export const updateStoreAsync = createAsyncThunk("franchiseLocations/updateStore", async (storeData: Store) => {
+  await api.post("Store/update", {
+    id: storeData.id,
+    name: storeData.name,
+    storeType: storeData.type || "NEAR_BY",
+    city: storeData.city,
+    address: storeData.address,
+    cName: storeData.manager,
+    phoneOne: storeData.contact,
+    status: storeData.status === "Inactive" ? "NO" : "YES",
+  });
+  return storeData;
+});
 
 // Async thunk for deleting a store
-export const deleteStoreAsync = createAsyncThunk(
-  "franchiseLocations/deleteStore",
-  async (storeId: string) => {
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 500));
-
-    return storeId;
-  }
-);
+/** Store/delete deactivates the store (status NO). */
+export const deleteStoreAsync = createAsyncThunk("franchiseLocations/deleteStore", async (storeId: string) => {
+  await api.delete("Store/delete", { id: storeId });
+  return storeId;
+});
 
 const franchiseLocationsSlice = createSlice({
   name: "franchiseLocations",

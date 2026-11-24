@@ -219,8 +219,10 @@
 //   );
 // }
 
-import React, { useState } from "react";
-import { useAppSelector } from "../../../../store/hooks";
+import React, { useEffect, useState } from "react";
+import { useAppDispatch, useAppSelector } from "../../../../store/hooks";
+import { fetchSubCategories } from "../subCategoriesSlice";
+import LoadState from "../../../../components/common/LoadState";
 import {
   FiPlus,
   FiSearch,
@@ -237,7 +239,12 @@ import DeleteSubCategoryModal from "../components/DeleteSubCategoryModal";
 import SubCategoryTable from "../components/SubCategoryTable";
 
 export default function SubCategoriesPage() {
-  const { subCategories } = useAppSelector((state) => state.subCategories);
+  const dispatch = useAppDispatch();
+  const { subCategories, status: loadStatus, error: loadError } = useAppSelector((state) => state.subCategories);
+
+  useEffect(() => {
+    dispatch(fetchSubCategories());
+  }, [dispatch]);
 
   const [search, setSearch] = useState("");
   const [openAdd, setOpenAdd] = useState(false);
@@ -247,8 +254,7 @@ export default function SubCategoriesPage() {
   const [showFilters, setShowFilters] = useState(false);
 
   const handleRefresh = () => {
-    // Add refresh logic here
-    console.log("Refreshing subcategories...");
+    dispatch(fetchSubCategories());
   };
 
   return (
@@ -422,6 +428,7 @@ export default function SubCategoriesPage() {
               />
             </div>
           </div>
+          <LoadState status={loadStatus} error={loadError} onRetry={handleRefresh} empty={subCategories.length === 0} />
           <SubCategoryTable
             search={search}
             onEdit={(cat) => {

@@ -167,7 +167,7 @@ export const navItems: NavItem[] = [
     id: "stores",
     label: "Stores",
     path: "/stores",
-    icon: "FaShop",
+    icon: "FaStore",
     // children: [
     //   { id: "store-list", label: "Store List", path: "/stores/store-list" },
     //   {
@@ -274,6 +274,31 @@ export const navItems: NavItem[] = [
         path: "/users/team",
         icon: "",
       },
+    ],
+  },
+
+  {
+    id: "nutrition",
+    label: "Nutrition Intelligence",
+    path: "/nutrition",
+    icon: "FaHeartbeat",
+    children: [
+      { id: "nutrition-overview", label: "Overview", path: "/nutrition/overview", icon: "" },
+      { id: "nutrition-worklist", label: "Worklist", path: "/nutrition/worklist", icon: "" },
+      { id: "nutrition-reviews", label: "Reviews", path: "/nutrition/reviews", icon: "" },
+      { id: "nutrition-recipes", label: "Recipes", path: "/nutrition/recipes", icon: "" },
+      { id: "nutrition-rules", label: "Scoring Rules", path: "/nutrition/rules", icon: "" },
+    ],
+  },
+  {
+    id: "subscriptions",
+    label: "Subscriptions",
+    path: "/subscriptions",
+    icon: "FaCalendarCheck",
+    children: [
+      { id: "subscription-deliveries", label: "Deliveries", path: "/subscriptions/deliveries", icon: "" },
+      { id: "subscription-holidays", label: "Holidays", path: "/subscriptions/holidays", icon: "" },
+      { id: "subscription-slots", label: "Time Slots", path: "/subscriptions/time-slots", icon: "" },
     ],
   },
 
@@ -409,7 +434,7 @@ export const navItems: NavItem[] = [
       },
       { id: "recipe-orders", label: "Recipe Orders", path: "/recipe-orders" },
       {
-        id: "recipe-orders",
+        id: "recipe-payments",
         label: "Recipe Payments",
         path: "/recipe-payments",
       },

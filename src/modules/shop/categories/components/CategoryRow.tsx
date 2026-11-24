@@ -147,11 +147,14 @@
 
 // src/modules/categories/components/CategoryRow.tsx
 import React, { useState } from "react";
+import { toast } from "react-toastify";
 import {
   Category,
+  saveCategory,
   setSelectedCategory,
-  updateCategory,
+  toggleCategoryStatus,
 } from "../categorySlice";
+import { dataUrlToFile } from "../../../../api/client";
 import { showConfirmationModal } from "../../../../store/slices/uiSlice";
 import { useAppDispatch } from "../../../../store/hooks";
 import EditCategoryModal from "./EditCategoryModal";
@@ -186,24 +189,22 @@ const CategoryRow = ({ cat }: { cat: Category }) => {
         message: `Are you sure you want to ${actionText} the category "${cat.name}"?`,
         confirmButtonText: `Yes, ${actionText}`,
         onConfirm: () => {
-          dispatch(
-            updateCategory({
-              ...cat,
-              status: newStatus,
-            })
-          );
+          dispatch(toggleCategoryStatus(cat))
+            .unwrap()
+            .then(() => toast.success(`Category ${actionText}d`))
+            .catch((e) => toast.error(e.message || "Could not change status"));
         },
       })
     );
   };
 
   const handleImageChange = (imageUrl: string) => {
-    dispatch(
-      updateCategory({
-        ...cat,
-        image: imageUrl,
-      })
-    );
+    const file = dataUrlToFile(imageUrl, cat.id);
+    if (!file) return; // cleared: the API has no "remove image"
+    dispatch(saveCategory({ id: cat.id, name: cat.name, status: cat.status, imageFile: file }))
+      .unwrap()
+      .then(() => toast.success("Image updated"))
+      .catch((e) => toast.error(e.message || "Could not upload the image"));
   };
 
   return (

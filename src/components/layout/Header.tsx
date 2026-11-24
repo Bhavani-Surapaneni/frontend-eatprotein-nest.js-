@@ -577,7 +577,7 @@ import {
   toggleDarkMode,
   setSearchQuery,
 } from "../../store/slices/uiSlice";
-import { selectAuth } from "../../store/slices/authSlice";
+import { selectAuth, signOut } from "../../store/slices/authSlice";
 import { useNavigate } from "react-router-dom";
 import { navItems, NavItem } from "../../data/navItems";
 
@@ -639,8 +639,8 @@ const UserProfileDropdown: React.FC<UserProfileDropdownProps> = ({
   }, [isOpen, onClose]);
 
   const handleLogout = () => {
-    // Add logout logic here
-    navigate("/login");
+    dispatch(signOut());
+    navigate("/dashboard");
   };
 
   const handleProfile = () => {

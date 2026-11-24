@@ -1,7 +1,9 @@
 // src/modules/categories/pages/CategoriesPage.tsx
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useAppSelector, useAppDispatch } from "../../../../store/hooks";
-import { setSearch } from "../categorySlice";
+import { fetchCategories, setSearch } from "../categorySlice";
+import LoadState from "../../../../components/common/LoadState";
+import { exportExcel } from "../../../../utils/exportExcel";
 import CategoryTable from "../components/CategoryTable";
 import AddCategoryModal from "../components/AddCategoryModal";
 import {
@@ -20,17 +22,24 @@ const CategoriesPage = () => {
   const dispatch = useAppDispatch();
   const search = useAppSelector((s) => s.categories.search);
   const categories = useAppSelector((s) => s.categories.categories);
+  const loadStatus = useAppSelector((s) => s.categories.status);
+  const loadError = useAppSelector((s) => s.categories.error);
   const [openAdd, setOpenAdd] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
 
+  useEffect(() => {
+    dispatch(fetchCategories());
+  }, [dispatch]);
+
   const handleRefresh = () => {
-    // Add refresh logic here
-    console.log("Refreshing categories...");
+    dispatch(fetchCategories());
   };
 
   const handleExport = () => {
-    // Add export logic here
-    console.log("Exporting categories...");
+    exportExcel(
+      categories.map((c) => ({ ID: c.id, Name: c.name, Status: c.status, Products: c.items, Created: c.createdDate })),
+      "categories",
+    );
   };
 
   return (
@@ -226,6 +235,7 @@ const CategoriesPage = () => {
               </div>
             </div>
           </div>
+          <LoadState status={loadStatus} error={loadError} onRetry={handleRefresh} empty={categories.length === 0} />
           <CategoryTable />
         </div>
       </div>

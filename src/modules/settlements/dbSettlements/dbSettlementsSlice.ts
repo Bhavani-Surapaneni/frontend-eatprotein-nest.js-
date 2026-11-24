@@ -1,5 +1,6 @@
 // src/modules/settlements/dbSettlements/dbSettlementsSlice.ts
 import { createSlice, PayloadAction, createAsyncThunk } from "@reduxjs/toolkit";
+import * as Loaders from "../../../api/loaders";
 
 export interface DBSettlement {
   id: string;
@@ -93,13 +94,9 @@ const initialState: DBSettlementsState = {
 };
 
 // Async thunk for fetching settlements
-export const fetchDBSettlements = createAsyncThunk(
-  "dbSettlements/fetchDBSettlements",
-  async () => {
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    return generateSettlements();
-  }
-);
+initialState.settlements = [] as any; // filled from the API
+
+export const fetchDBSettlements = createAsyncThunk("dbSettlements/fetchDBSettlements", async () => (await Loaders.loadDbSettlements()) as any);
 
 const dbSettlementsSlice = createSlice({
   name: "dbSettlements",

@@ -136,7 +136,9 @@ interface PaginationProps {
   totalPages: number;
   onPageChange: (page: number) => void;
   totalItems: number;
-  perPage: number;
+  perPage?: number;
+  /** Some tables pass itemsPerPage instead of perPage. */
+  itemsPerPage?: number;
   onPerPageChange?: (perPage: number) => void;
   perPageOptions?: number[];
 }
@@ -146,10 +148,12 @@ const Pagination: React.FC<PaginationProps> = ({
   totalPages,
   onPageChange,
   totalItems,
-  perPage,
+  perPage: perPageProp,
+  itemsPerPage,
   onPerPageChange,
   perPageOptions = [8, 16, 24, 32],
 }) => {
+  const perPage = perPageProp ?? itemsPerPage ?? 10;
   const [showPerPageDropdown, setShowPerPageDropdown] = useState(false);
 
   const pageNumbers = [];

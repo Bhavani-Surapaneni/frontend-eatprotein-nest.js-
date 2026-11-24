@@ -1,5 +1,6 @@
 // src/modules/coupons/appCoupons/appCouponsSlice.ts
 import { createSlice, PayloadAction, createAsyncThunk } from "@reduxjs/toolkit";
+import * as Loaders from "../../../api/loaders";
 
 export interface AppCoupon {
   id: string;
@@ -111,13 +112,9 @@ const initialState: AppCouponsState = {
 };
 
 // Async thunk for fetching app coupons
-export const fetchAppCoupons = createAsyncThunk(
-  "appCoupons/fetchAppCoupons",
-  async () => {
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    return initialState.coupons;
-  }
-);
+initialState.coupons = [] as any; // filled from the API
+
+export const fetchAppCoupons = createAsyncThunk("appCoupons/fetchAppCoupons", async () => (await Loaders.loadCoupons("ALL")) as AppCoupon[]);
 
 const appCouponsSlice = createSlice({
   name: "appCoupons",

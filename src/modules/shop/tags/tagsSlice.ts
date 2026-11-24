@@ -1,5 +1,7 @@
 // src/modules/shop/tags/tagsSlice.ts
 import { createSlice, PayloadAction, createAsyncThunk } from "@reduxjs/toolkit";
+import { Tags } from "../../../api/catalog";
+import { toTag } from "../../../api/mappers";
 
 export interface Product {
   id: string;
@@ -155,10 +157,11 @@ const initialState: TagsState = {
   error: null,
 };
 
-// Async thunk for fetching tags (simulate API call)
+initialState.tags = []; // filled from the API
+
+/** Product tags (Tag/list?type=PRODUCT). */
 export const fetchTags = createAsyncThunk("tags/fetchTags", async () => {
-  await new Promise((resolve) => setTimeout(resolve, 500));
-  return initialState.tags;
+  return (await Tags.list({ type: "PRODUCT" })).map(toTag) as Tag[];
 });
 
 const tagsSlice = createSlice({

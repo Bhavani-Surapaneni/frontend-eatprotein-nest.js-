@@ -1,5 +1,6 @@
 // src/modules/locations/locationsSlice.ts
 import { createSlice, PayloadAction, createAsyncThunk } from "@reduxjs/toolkit";
+import * as Loaders from "../../api/loaders";
 
 export interface Location {
   id: string;
@@ -71,13 +72,9 @@ const initialState: LocationsState = {
 };
 
 // Async thunk for fetching locations
-export const fetchLocations = createAsyncThunk(
-  "locations/fetchLocations",
-  async () => {
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    return initialState.locations;
-  }
-);
+initialState.locations = [] as any; // filled from the API
+
+export const fetchLocations = createAsyncThunk("locations/fetchLocations", async () => (await Loaders.loadLocations()) as any);
 
 const locationsSlice = createSlice({
   name: "locations",

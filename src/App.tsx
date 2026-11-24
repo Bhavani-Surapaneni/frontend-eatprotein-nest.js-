@@ -5,12 +5,19 @@ import Header from "./components/layout/Header";
 import { useAppSelector } from "./store/hooks";
 import { selectUi } from "./store/slices/uiSlice";
 import ConfirmationModal from "./components/common/ConfirmationModal";
+import { selectAuth } from "./store/slices/authSlice";
+import LoginPage from "./pages/LoginPage";
+import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 /**
- * App layout: Sidebar (persistent) + Header + Main
+ * App layout: Sidebar (persistent) + Header + Main. Signed-out users see the login page.
  */
 export default function App() {
   const { sidebarCollapsed } = useAppSelector(selectUi);
+  const { profile } = useAppSelector(selectAuth);
+
+  if (!profile) return <LoginPage />;
 
   return (
     <div className="min-h-screen flex bg-page-bg">
@@ -40,6 +47,7 @@ export default function App() {
         </main>
       </div>
       <ConfirmationModal />
+      <ToastContainer position="top-right" autoClose={3000} newestOnTop />
     </div>
   );
 }

@@ -1,5 +1,7 @@
 import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
 import { Brand } from "./types";
+import { Brands } from "../../../api/catalog";
+import { toBrand } from "../../../api/mappers";
 
 interface BrandsState {
   brands: Brand[];
@@ -38,10 +40,10 @@ const initialState: BrandsState = {
   error: null,
 };
 
-// mock fetch (could be replaced with real API)
+initialState.brands = []; // filled from the API
+
 export const fetchBrands = createAsyncThunk("brands/fetch", async () => {
-  await new Promise((r) => setTimeout(r, 400));
-  return initialState.brands as Brand[];
+  return (await Brands.list()).map(toBrand) as Brand[];
 });
 
 const brandsSlice = createSlice({

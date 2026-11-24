@@ -208,7 +208,7 @@ export default function StorePayoutsPage() {
                   Total Payouts
                 </p>
                 <p className="text-3xl font-bold text-gray-800 mt-1">
-                  ${totalAmount.toFixed(2)}
+                  ₹{totalAmount.toFixed(2)}
                 </p>
               </div>
               <div className="bg-emerald-100 p-3 rounded-full">
@@ -221,7 +221,7 @@ export default function StorePayoutsPage() {
               <div>
                 <p className="text-gray-500 text-sm font-medium">Pending</p>
                 <p className="text-3xl font-bold text-gray-800 mt-1">
-                  ${pendingAmount.toFixed(2)}
+                  ₹{pendingAmount.toFixed(2)}
                 </p>
               </div>
               <div className="bg-yellow-100 p-3 rounded-full">
@@ -247,7 +247,7 @@ export default function StorePayoutsPage() {
               <div>
                 <p className="text-gray-500 text-sm font-medium">Completed</p>
                 <p className="text-3xl font-bold text-gray-800 mt-1">
-                  ${completedAmount.toFixed(2)}
+                  ₹{completedAmount.toFixed(2)}
                 </p>
               </div>
               <div className="bg-green-100 p-3 rounded-full">
@@ -395,7 +395,7 @@ export default function StorePayoutsPage() {
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
                           <div className="text-lg font-bold text-gray-900">
-                            ${payout.amount.toFixed(2)}
+                            ₹{payout.amount.toFixed(2)}
                           </div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">

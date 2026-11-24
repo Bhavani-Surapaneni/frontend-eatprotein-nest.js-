@@ -1,5 +1,6 @@
 // src/modules/users/team/teamSlice.ts
 import { createSlice, PayloadAction, createAsyncThunk } from "@reduxjs/toolkit";
+import * as Loaders from "../../../api/loaders";
 
 export interface TeamMember {
   id: string;
@@ -375,13 +376,9 @@ const initialState: TeamState = {
 };
 
 // Async thunk for fetching team members
-export const fetchTeamMembers = createAsyncThunk(
-  "team/fetchTeamMembers",
-  async () => {
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    return generateTeamMembers();
-  }
-);
+initialState.members = [] as any; // filled from the API
+
+export const fetchTeamMembers = createAsyncThunk("team/fetchTeamMembers", async () => (await Loaders.loadTeam()) as TeamMember[]);
 
 const teamSlice = createSlice({
   name: "team",

@@ -78,7 +78,7 @@ export default function ViewWalletModal({
                 <div>
                   <p className="text-emerald-100 text-sm">Current Balance</p>
                   <p className="text-2xl font-bold">
-                    ${wallet.currentBalance.toFixed(2)}
+                    ₹{wallet.currentBalance.toFixed(2)}
                   </p>
                 </div>
                 <div className="bg-white/20 p-2 rounded-full">
@@ -91,7 +91,7 @@ export default function ViewWalletModal({
                 <div>
                   <p className="text-blue-100 text-sm">Total Earnings</p>
                   <p className="text-2xl font-bold">
-                    ${wallet.totalEarnings.toFixed(2)}
+                    ₹{wallet.totalEarnings.toFixed(2)}
                   </p>
                 </div>
                 <div className="bg-white/20 p-2 rounded-full">
@@ -104,7 +104,7 @@ export default function ViewWalletModal({
                 <div>
                   <p className="text-red-100 text-sm">Total Withdrawals</p>
                   <p className="text-2xl font-bold">
-                    ${wallet.totalWithdrawals.toFixed(2)}
+                    ₹{wallet.totalWithdrawals.toFixed(2)}
                   </p>
                 </div>
                 <div className="bg-white/20 p-2 rounded-full">

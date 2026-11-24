@@ -597,8 +597,9 @@
 //   );
 // }
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useAppSelector, useAppDispatch } from "../../../../store/hooks";
+import { fetchUoms } from "../uomSlice";
 import {
   FiPlus,
   FiSearch,
@@ -620,6 +621,9 @@ import { showConfirmationModal } from "../../../../store/slices/uiSlice";
 export default function UOMPage() {
   const { uoms } = useAppSelector((state) => state.uom);
   const dispatch = useAppDispatch();
+  useEffect(() => {
+    dispatch(fetchUoms());
+  }, [dispatch]);
   const [search, setSearch] = useState("");
   const [selectedUOM, setSelectedUOM] = useState<any>(null);
   const [modal, setModal] = useState<"add" | "edit" | "delete" | null>(null);
@@ -661,8 +665,7 @@ export default function UOMPage() {
   };
 
   const handleRefresh = () => {
-    // Add refresh logic here
-    console.log("Refreshing UOMs...");
+    dispatch(fetchUoms());
   };
 
   return (
@@ -798,7 +801,7 @@ export default function UOMPage() {
                     <td colSpan={7} className="px-6 py-16 text-center">
                       <div className="flex flex-col items-center">
                         <div className="bg-gray-100 p-4 rounded-full mb-4">
-                          <FiRuler className="h-12 w-12 text-gray-400" />
+                          <FiPackage className="h-12 w-12 text-gray-400" />
                         </div>
                         <h3 className="mt-2 text-lg font-medium text-gray-900">
                           No units found

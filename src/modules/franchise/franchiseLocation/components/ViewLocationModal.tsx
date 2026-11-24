@@ -200,7 +200,7 @@ export default function ViewLocationModal({
                       Daily Average Sales
                     </p>
                     <p className="text-sm text-gray-600">
-                      ${location.dailyAverageSales.toLocaleString()}
+                      ₹{location.dailyAverageSales.toLocaleString()}
                     </p>
                   </div>
                 </div>
@@ -212,7 +212,7 @@ export default function ViewLocationModal({
                       Monthly Average Sales
                     </p>
                     <p className="text-sm text-gray-600">
-                      ${location.monthlyAverageSales.toLocaleString()}
+                      ₹{location.monthlyAverageSales.toLocaleString()}
                     </p>
                   </div>
                 </div>

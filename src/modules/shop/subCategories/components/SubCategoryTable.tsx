@@ -135,7 +135,8 @@
 import React from "react";
 import { useAppSelector, useAppDispatch } from "../../../../store/hooks";
 import { FiEdit2, FiTrash2 } from "react-icons/fi";
-import { updateSubCategory } from "../subCategoriesSlice";
+import { toast } from "react-toastify";
+import { toggleSubCategoryStatus } from "../subCategoriesSlice";
 import { showConfirmationModal } from "../../../../store/slices/uiSlice";
 
 const SubCategoryTable = ({ search, onEdit, onDelete }) => {
@@ -159,12 +160,10 @@ const SubCategoryTable = ({ search, onEdit, onDelete }) => {
         message: `Are you sure you want to ${actionText} the sub category "${subCategory.name}"?`,
         confirmButtonText: `Yes, ${actionText}`,
         onConfirm: () => {
-          dispatch(
-            updateSubCategory({
-              ...subCategory,
-              status: newStatus,
-            })
-          );
+          dispatch(toggleSubCategoryStatus(subCategory))
+            .unwrap()
+            .then(() => toast.success(`Sub category ${actionText}d`))
+            .catch((e) => toast.error(e.message || "Could not change status"));
         },
       })
     );
