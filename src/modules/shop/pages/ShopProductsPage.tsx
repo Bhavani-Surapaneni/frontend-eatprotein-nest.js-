@@ -2352,6 +2352,7 @@
 
 // src/modules/shop/pages/ShopProductsPage.tsx
 import React, { useState, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { RootState, AppDispatch } from "../../../store";
 import ImageUpload from "../../../components/common/ImageUpload";
@@ -2474,9 +2475,10 @@ const ShopProductsPage: React.FC = () => {
     }
   };
 
+  // Add / edit open the product editor (details + nutrition intelligence + live grade).
+  const navigate = useNavigate();
   const openModal = (product?: ShopProduct) => {
-    setEditProduct(product);
-    setModalOpen(true);
+    navigate(product ? `/shop/products/${product.id}/edit` : "/shop/products/new");
   };
 
   const closeDeleteModal = () => {

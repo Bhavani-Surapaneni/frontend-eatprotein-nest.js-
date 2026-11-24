@@ -196,6 +196,7 @@ const StoresPage = lazy(
 // import NutritionistsPage from "./modules/diet/nutritionists/pages/NutritionistsPage";
 // Nutrition intelligence and subscriptions (staff APIs, token sign-in)
 import StaffGate from "../components/common/StaffGate";
+const ProductEditorPage = lazy(() => import("../modules/shop/pages/ProductEditorPage"));
 const NutritionOverviewPage = lazy(() => import("../modules/nutrition/pages/NutritionOverviewPage"));
 const NutritionWorklistPage = lazy(() => import("../modules/nutrition/pages/NutritionWorklistPage"));
 const NutritionReviewsPage = lazy(() => import("../modules/nutrition/pages/NutritionReviewsPage"));
@@ -286,6 +287,8 @@ export default function AppRoutes() {
         {/* Shop Module Routes */}
         <Route path="/shop" element={<ShopModulePage />} />
         <Route path="/shop/products" element={<ShopProductsPage />} />
+        <Route path="/shop/products/new" element={<StaffGate><ProductEditorPage /></StaffGate>} />
+        <Route path="/shop/products/:id/edit" element={<StaffGate><ProductEditorPage /></StaffGate>} />
         <Route path="/shop/categories" element={<ShopCategoryPage />} />
         <Route
           path="/shop/sub-categories"
