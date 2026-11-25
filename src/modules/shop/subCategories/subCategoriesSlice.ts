@@ -56,7 +56,7 @@ export const saveSubCategory = createAsyncThunk(
       id: input.id,
       name: input.name,
       categoryId: input.categoryId,
-      status: input.status === "Active" ? "YES" : "NO",
+      status: input.status === "Active" ? "ACTIVE" : "DISABLED", // sub_category.status is ENUM(ACTIVE, DISABLED)
     });
     if (input.imageFile) await SubCategories.uploadImage(id, input.imageFile);
     await dispatch(fetchSubCategories());
@@ -71,7 +71,7 @@ export const removeSubCategory = createAsyncThunk("subCategories/remove", async 
 
 export const toggleSubCategoryStatus = createAsyncThunk("subCategories/toggle", async (sc: SubCategory) => {
   const status = sc.status === "Active" ? "Inactive" : "Active";
-  await SubCategories.save({ id: sc.id, status: status === "Active" ? "YES" : "NO" });
+  await SubCategories.save({ id: sc.id, status: status === "Active" ? "ACTIVE" : "DISABLED" });
   return { id: sc.id, status } as const;
 });
 

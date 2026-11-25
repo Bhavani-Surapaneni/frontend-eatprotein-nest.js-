@@ -547,7 +547,7 @@ export async function saveFranchise(f: { id?: string; storeName: string; phone: 
     city: f.location,
     radius: f.radius ? String(f.radius) : undefined,
     foShare: f.percentage ? String(f.percentage) : undefined,
-    status: f.status === "Inactive" ? "INACTIVE" : "ACTIVE",
+    status: f.status === "Inactive" ? "DISABLED" : "ACTIVE", // user.status is ENUM(ACTIVE, BLOCKED, DISABLED)
   };
   if (f.id) {
     await api.put("User/update", { id: f.id, ...body });

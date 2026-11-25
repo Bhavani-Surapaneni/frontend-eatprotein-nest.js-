@@ -20,7 +20,8 @@ import * as DB from "../modules/users/deliveryBoys/deliveryBoysSlice";
 import * as FO from "../modules/users/franchiseOwners/franchiseOwnersSlice";
 import * as TM from "../modules/users/team/teamSlice";
 
-const activeInactive = (s?: string) => (s === "Inactive" ? "INACTIVE" : "ACTIVE");
+// banner.status and user.status are ENUM(ACTIVE, DISABLED[, BLOCKED]); any other word is stored as "" (MySQL strict mode is off).
+const activeInactive = (s?: string) => (s === "Inactive" ? "DISABLED" : "ACTIVE");
 const yesNo = (s?: string) => (s === "Inactive" ? "NO" : "YES");
 
 // ── Stores (Store/update, delete, imageUpload) ────────────────────────────
