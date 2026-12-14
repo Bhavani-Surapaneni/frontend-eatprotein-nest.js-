@@ -1,0 +1,64 @@
+# Pull request: build.
+# Push to main: build, then deploy to the Lightsail server (/var/www/newadmin).
+# Repo secrets: LIGHTSAIL_HOST, LIGHTSAIL_USER, LIGHTSAIL_SSH_KEY, VITE_API_ACCESS_KEY
+name: frontend
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: frontend-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      VITE_API_BASE_URL: /api
+      VITE_IMAGE_BASE_URL: https://api.eatprotein.in/
+      VITE_MASTER_STORE_ID: '62'
+      VITE_API_ACCESS_KEY: ${{ secrets.VITE_API_ACCESS_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+
+  deploy:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      # Built on GitHub, copied to the server: the 512 MB server never runs a build.
+      - uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.LIGHTSAIL_HOST }}
+          username: ${{ secrets.LIGHTSAIL_USER }}
+          key: ${{ secrets.LIGHTSAIL_SSH_KEY }}
+          source: dist/*
+          target: /tmp/newadmin-release
+          strip_components: 1
+          rm: true
+      - uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.LIGHTSAIL_HOST }}
+          username: ${{ secrets.LIGHTSAIL_USER }}
+          key: ${{ secrets.LIGHTSAIL_SSH_KEY }}
+          script: |
+            set -e
+            sudo rsync -a --delete /tmp/newadmin-release/ /var/www/newadmin/
+            rm -rf /tmp/newadmin-release
